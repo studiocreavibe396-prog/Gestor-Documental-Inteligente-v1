@@ -1,0 +1,1037 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestor Documental Inteligente v1.0</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --success-color: #27ae60;
+            --warning-color: #f39c12;
+            --danger-color: #e74c3c;
+            --light-color: #ecf0f1;
+            --dark-color: #2c3e50;
+            --gray-color: #95a5a6;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 1.5rem;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        
+        .logo i {
+            font-size: 2.5rem;
+            color: var(--secondary-color);
+        }
+        
+        .logo h1 {
+            font-size: 1.8rem;
+            font-weight: 600;
+        }
+        
+        .subtitle {
+            color: var(--light-color);
+            font-size: 1rem;
+            font-weight: 300;
+        }
+        
+        .container {
+            display: flex;
+            min-height: calc(100vh - 140px);
+        }
+        
+        .sidebar {
+            width: 250px;
+            background-color: white;
+            padding: 1.5rem 0;
+            box-shadow: 2px 0 5px rgba(0, 0, 0, 0.05);
+            border-right: 1px solid #eee;
+        }
+        
+        .nav-menu {
+            list-style: none;
+        }
+        
+        .nav-item {
+            padding: 0.9rem 1.5rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s ease;
+            border-left: 4px solid transparent;
+        }
+        
+        .nav-item:hover {
+            background-color: rgba(52, 152, 219, 0.1);
+        }
+        
+        .nav-item.active {
+            background-color: rgba(52, 152, 219, 0.15);
+            border-left: 4px solid var(--secondary-color);
+            color: var(--secondary-color);
+            font-weight: 600;
+        }
+        
+        .content {
+            flex: 1;
+            padding: 2rem;
+            overflow-y: auto;
+        }
+        
+        .module {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .module.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .module-title {
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.8rem;
+            border-bottom: 2px solid var(--secondary-color);
+            color: var(--primary-color);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: var(--dark-color);
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 0.8rem;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 1rem;
+            transition: border 0.3s;
+        }
+        
+        input:focus, select:focus, textarea:focus {
+            border-color: var(--secondary-color);
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(52, 152, 219, 0.2);
+        }
+        
+        .btn {
+            background-color: var(--secondary-color);
+            color: white;
+            border: none;
+            padding: 0.8rem 1.5rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .btn:hover {
+            background-color: #2980b9;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .btn-success {
+            background-color: var(--success-color);
+        }
+        
+        .btn-success:hover {
+            background-color: #219653;
+        }
+        
+        .btn-danger {
+            background-color: var(--danger-color);
+        }
+        
+        .btn-danger:hover {
+            background-color: #c0392b;
+        }
+        
+        .card {
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .table-container {
+            overflow-x: auto;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+        
+        th, td {
+            padding: 0.8rem;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+        
+        th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+        
+        tr:hover {
+            background-color: #f8f9fa;
+        }
+        
+        .priority-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 5px;
+        }
+        
+        .priority-low {
+            background-color: var(--success-color);
+        }
+        
+        .priority-medium {
+            background-color: var(--warning-color);
+        }
+        
+        .priority-high {
+            background-color: var(--danger-color);
+        }
+        
+        .search-bar {
+            margin-bottom: 1.5rem;
+        }
+        
+        .search-input {
+            position: relative;
+        }
+        
+        .search-input i {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--gray-color);
+        }
+        
+        .search-input input {
+            padding-left: 40px;
+        }
+        
+        .acta-preview {
+            background-color: white;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            padding: 2rem;
+            margin-top: 1.5rem;
+            min-height: 400px;
+        }
+        
+        .acta-header {
+            text-align: center;
+            margin-bottom: 2rem;
+            border-bottom: 2px solid #333;
+            padding-bottom: 1rem;
+        }
+        
+        .signature-line {
+            margin-top: 3rem;
+            padding-top: 1rem;
+            border-top: 1px solid #333;
+            text-align: center;
+        }
+        
+        .trd-table {
+            margin-top: 1.5rem;
+        }
+        
+        .nomenclatura-result {
+            background-color: #e8f4fc;
+            padding: 1.5rem;
+            border-radius: 4px;
+            margin-top: 1.5rem;
+            border-left: 4px solid var(--secondary-color);
+        }
+        
+        .radio-group {
+            display: flex;
+            gap: 1.5rem;
+            margin-top: 0.5rem;
+        }
+        
+        .radio-option {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .radio-option input {
+            width: auto;
+        }
+        
+        footer {
+            background-color: var(--primary-color);
+            color: white;
+            text-align: center;
+            padding: 1rem;
+            font-size: 0.9rem;
+        }
+        
+        .no-print {
+            display: block;
+        }
+        
+        @media print {
+            .no-print {
+                display: none !important;
+            }
+            
+            .acta-preview {
+                border: none;
+                padding: 0;
+                margin: 0;
+            }
+            
+            .acta-header {
+                border-bottom: 2px solid #000;
+            }
+            
+            .signature-line {
+                border-top: 1px solid #000;
+            }
+            
+            body {
+                background-color: white;
+                color: black;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+            }
+            
+            .sidebar {
+                width: 100%;
+                padding: 0;
+            }
+            
+            .nav-menu {
+                display: flex;
+                overflow-x: auto;
+            }
+            
+            .nav-item {
+                white-space: nowrap;
+                border-left: none;
+                border-bottom: 4px solid transparent;
+            }
+            
+            .nav-item.active {
+                border-left: none;
+                border-bottom: 4px solid var(--secondary-color);
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="no-print">
+        <div class="logo">
+            <i class="fas fa-folder-open"></i>
+            <h1>Gestor Documental Inteligente v1.0</h1>
+        </div>
+        <p class="subtitle">Panel de control para gestión centralizada de procesos documentales</p>
+    </header>
+    
+    <div class="container no-print">
+        <nav class="sidebar">
+            <ul class="nav-menu">
+                <li class="nav-item active" data-module="radicacion">
+                    <i class="fas fa-inbox"></i>
+                    <span>Radicación</span>
+                </li>
+                <li class="nav-item" data-module="actas">
+                    <i class="fas fa-file-contract"></i>
+                    <span>Generador de Actas</span>
+                </li>
+                <li class="nav-item" data-module="nomenclatura">
+                    <i class="fas fa-search"></i>
+                    <span>Buscador de Nomenclatura</span>
+                </li>
+                <li class="nav-item" data-module="trd">
+                    <i class="fas fa-archive"></i>
+                    <span>Guía de Retención (TRD)</span>
+                </li>
+            </ul>
+        </nav>
+        
+        <main class="content">
+            <!-- Módulo de Radicación -->
+            <section id="radicacion" class="module active">
+                <h2 class="module-title">
+                    <i class="fas fa-inbox"></i>
+                    Módulo de Radicación
+                </h2>
+                
+                <div class="card">
+                    <h3>Registrar nuevo documento</h3>
+                    <div class="form-group">
+                        <label for="radicadoNumber">Número de radicado</label>
+                        <input type="text" id="radicadoNumber" value="2026-001" readonly>
+                        <small>El número se genera automáticamente</small>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="documentType">Tipo de documento</label>
+                        <select id="documentType">
+                            <option value="entrada">Entrada (Recibido)</option>
+                            <option value="salida">Salida (Enviado)</option>
+                            <option value="interno">Interno</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="remitente">Remitente/Destinatario</label>
+                        <input type="text" id="remitente" placeholder="Nombre de la persona o entidad">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="asunto">Asunto</label>
+                        <input type="text" id="asunto" placeholder="Breve descripción del documento">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="fechaLimite">Fecha límite de respuesta</label>
+                        <input type="date" id="fechaLimite">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Prioridad</label>
+                        <div class="radio-group">
+                            <div class="radio-option">
+                                <input type="radio" id="prioridad-baja" name="prioridad" value="baja" checked>
+                                <label for="prioridad-baja">Baja</label>
+                            </div>
+                            <div class="radio-option">
+                                <input type="radio" id="prioridad-media" name="prioridad" value="media">
+                                <label for="prioridad-media">Media</label>
+                            </div>
+                            <div class="radio-option">
+                                <input type="radio" id="prioridad-alta" name="prioridad" value="alta">
+                                <label for="prioridad-alta">Alta</label>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button class="btn" id="btnRadicar">
+                        <i class="fas fa-paper-plane"></i>
+                        Radicar documento
+                    </button>
+                </div>
+                
+                <div class="search-bar">
+                    <div class="search-input">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="searchRadicados" placeholder="Buscar radicados por asunto, remitente o número...">
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <h3>Documentos radicados</h3>
+                    <div class="table-container">
+                        <table id="radicadosTable">
+                            <thead>
+                                <tr>
+                                    <th>N° Radicado</th>
+                                    <th>Tipo</th>
+                                    <th>Remitente/Destinatario</th>
+                                    <th>Asunto</th>
+                                    <th>Fecha Límite</th>
+                                    <th>Estado</th>
+                                </tr>
+                            </thead>
+                            <tbody id="radicadosList">
+                                <!-- Los radicados se llenarán con JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Generador de Actas -->
+            <section id="actas" class="module">
+                <h2 class="module-title">
+                    <i class="fas fa-file-contract"></i>
+                    Generador de Actas
+                </h2>
+                
+                <div class="card">
+                    <h3>Crear nueva acta</h3>
+                    
+                    <div class="form-group">
+                        <label for="actaTitulo">Título del acta</label>
+                        <input type="text" id="actaTitulo" placeholder="Ej: Acta de reunión de coordinación">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="actaFecha">Fecha de la reunión</label>
+                        <input type="date" id="actaFecha">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="actaLugar">Lugar</label>
+                        <input type="text" id="actaLugar" placeholder="Ej: Sala de juntas, Oficina principal">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="actaAsistentes">Asistentes (separar por comas)</label>
+                        <textarea id="actaAsistentes" rows="3" placeholder="Nombre 1, Nombre 2, Nombre 3..."></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="actaTemas">Temas tratados (uno por línea)</label>
+                        <textarea id="actaTemas" rows="5" placeholder="1. Primer tema&#10;2. Segundo tema&#10;3. Tercer tema..."></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="actaCompromisos">Compromisos (uno por línea)</label>
+                        <textarea id="actaCompromisos" rows="5" placeholder="- Responsable 1: Tarea 1&#10;- Responsable 2: Tarea 2&#10;- Responsable 3: Tarea 3..."></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <button class="btn" id="btnGenerarActa">
+                            <i class="fas fa-eye"></i>
+                            Generar vista previa
+                        </button>
+                        <button class="btn btn-success" id="btnImprimirActa">
+                            <i class="fas fa-print"></i>
+                            Imprimir como PDF
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="acta-preview" id="actaPreview">
+                    <div class="acta-header">
+                        <h2 id="previewTitulo">ACTA DE REUNIÓN</h2>
+                        <p id="previewFecha">Fecha: [Fecha de la reunión]</p>
+                        <p id="previewLugar">Lugar: [Lugar de la reunión]</p>
+                    </div>
+                    
+                    <div class="acta-content">
+                        <h3>Asistentes:</h3>
+                        <p id="previewAsistentes">[Lista de asistentes]</p>
+                        
+                        <h3>Temas tratados:</h3>
+                        <div id="previewTemas">
+                            <p>[Temas tratados en la reunión]</p>
+                        </div>
+                        
+                        <h3>Compromisos:</h3>
+                        <div id="previewCompromisos">
+                            <p>[Compromisos adquiridos]</p>
+                        </div>
+                        
+                        <div class="signature-line">
+                            <p>_________________________</p>
+                            <p>Firma del Secretario</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Buscador de Nomenclatura -->
+            <section id="nomenclatura" class="module">
+                <h2 class="module-title">
+                    <i class="fas fa-search"></i>
+                    Buscador de Nomenclatura
+                </h2>
+                
+                <div class="card">
+                    <h3>Consulta cómo nombrar tus documentos</h3>
+                    
+                    <div class="form-group">
+                        <label for="tipoDocumento">Tipo de documento</label>
+                        <select id="tipoDocumento">
+                            <option value="">Seleccione un tipo de documento</option>
+                            <option value="factura">Factura</option>
+                            <option value="acta">Acta</option>
+                            <option value="informe">Informe</option>
+                            <option value="contrato">Contrato</option>
+                            <option value="resolucion">Resolución</option>
+                            <option value="oficio">Oficio</option>
+                            <option value="memorando">Memorando</option>
+                            <option value="circular">Circular</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="documentoNumero">Número de documento (opcional)</label>
+                        <input type="number" id="documentoNumero" min="1" placeholder="Ej: 001">
+                    </div>
+                    
+                    <button class="btn" id="btnBuscarNomenclatura">
+                        <i class="fas fa-search"></i>
+                        Consultar nomenclatura
+                    </button>
+                    
+                    <div class="nomenclatura-result" id="nomenclaturaResult" style="display: none;">
+                        <h3>Nombre sugerido para el documento:</h3>
+                        <p id="nombreSugerido" style="font-size: 1.2rem; font-weight: bold; margin: 1rem 0;"></p>
+                        <p id="explicacionNomenclatura"></p>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <h3>Guía rápida de nomenclatura</h3>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Tipo de Documento</th>
+                                    <th>Estructura</th>
+                                    <th>Ejemplo</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Factura</td>
+                                    <td>AÑO_MES_TIPO_NUMERO</td>
+                                    <td>2026_Enero_Factura_001.pdf</td>
+                                </tr>
+                                <tr>
+                                    <td>Acta</td>
+                                    <td>AÑO_MES_TIPO_NUMERO_REUNIÓN</td>
+                                    <td>2026_Enero_Acta_005_Coordinacion.pdf</td>
+                                </tr>
+                                <tr>
+                                    <td>Informe</td>
+                                    <td>AÑO_MES_TIPO_ASUNTO</td>
+                                    <td>2026_Enero_Informe_Ventas.pdf</td>
+                                </tr>
+                                <tr>
+                                    <td>Contrato</td>
+                                    <td>AÑO_MES_TIPO_CLIENTE_NUMERO</td>
+                                    <td>2026_Enero_Contrato_EmpresaXYZ_003.pdf</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Guía de Retención (TRD) -->
+            <section id="trd" class="module">
+                <h2 class="module-title">
+                    <i class="fas fa-archive"></i>
+                    Guía de Retención Documental (TRD)
+                </h2>
+                
+                <div class="card">
+                    <h3>Tabla de Retención Documental</h3>
+                    <p>Consulta cuánto tiempo debe conservarse cada documento antes de su disposición final.</p>
+                    
+                    <div class="search-bar">
+                        <div class="search-input">
+                            <i class="fas fa-search"></i>
+                            <input type="text" id="searchTRD" placeholder="Buscar por tipo de documento...">
+                        </div>
+                    </div>
+                    
+                    <div class="table-container trd-table">
+                        <table id="trdTable">
+                            <thead>
+                                <tr>
+                                    <th>Tipo de Documento</th>
+                                    <th>Código</th>
+                                    <th>Retención en Archivo de Gestión</th>
+                                    <th>Retención en Archivo Central</th>
+                                    <th>Disposición Final</th>
+                                </tr>
+                            </thead>
+                            <tbody id="trdList">
+                                <!-- La TRD se llenará con JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+    
+    <footer class="no-print">
+        <p>Gestor Documental Inteligente v1.0 &copy; 2026 - Oficina Central de Procesos Documentales</p>
+    </footer>
+
+    <script>
+        // Datos iniciales
+        let radicados = [
+            { id: 1, numero: "2026-001", tipo: "Entrada", remitente: "Proveedor S.A.", asunto: "Factura por servicios", fechaLimite: "2026-02-15", prioridad: "media", estado: "pendiente" },
+            { id: 2, numero: "2026-002", tipo: "Salida", remitente: "Cliente XYZ", asunto: "Respuesta a solicitud de información", fechaLimite: "2026-02-10", prioridad: "alta", estado: "pendiente" },
+            { id: 3, numero: "2026-003", tipo: "Interno", remitente: "Departamento de Contabilidad", asunto: "Memorando interno sobre políticas", fechaLimite: "2026-02-20", prioridad: "baja", estado: "pendiente" }
+        ];
+        
+        let radicadoCounter = 4; // Para generar el siguiente número de radicado
+        
+        let trdData = [
+            { tipo: "Facturas", codigo: "FACT-001", gestion: "5 años", central: "10 años", disposicion: "Eliminación" },
+            { tipo: "Actas de reunión", codigo: "ACTA-002", gestion: "3 años", central: "15 años", disposicion: "Archivo permanente" },
+            { tipo: "Contratos", codigo: "CONT-003", gestion: "5 años", central: "20 años", disposicion: "Archivo permanente" },
+            { tipo: "Informes anuales", codigo: "INF-004", gestion: "1 año", central: "Permanente", disposicion: "Archivo histórico" },
+            { tipo: "Resoluciones", codigo: "RES-005", gestion: "2 años", central: "10 años", disposicion: "Eliminación" },
+            { tipo: "Oficios", codigo: "OFI-006", gestion: "2 años", central: "5 años", disposicion: "Eliminación" },
+            { tipo: "Memorandos internos", codigo: "MEM-007", gestion: "1 año", central: "3 años", disposicion: "Eliminación" },
+            { tipo: "Circulares", codigo: "CIR-008", gestion: "1 año", central: "2 años", disposicion: "Eliminación" }
+        ];
+        
+        // Navegación entre módulos
+        document.addEventListener('DOMContentLoaded', function() {
+            // Cargar datos iniciales
+            renderRadicados();
+            renderTRD();
+            updateRadicadoNumber();
+            
+            // Configurar navegación
+            const navItems = document.querySelectorAll('.nav-item');
+            const modules = document.querySelectorAll('.module');
+            
+            navItems.forEach(item => {
+                item.addEventListener('click', function() {
+                    const moduleId = this.getAttribute('data-module');
+                    
+                    // Actualizar navegación activa
+                    navItems.forEach(nav => nav.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // Mostrar módulo activo
+                    modules.forEach(module => module.classList.remove('active'));
+                    document.getElementById(moduleId).classList.add('active');
+                });
+            });
+            
+            // Módulo de Radicación
+            const btnRadicar = document.getElementById('btnRadicar');
+            btnRadicar.addEventListener('click', radicarDocumento);
+            
+            const searchRadicados = document.getElementById('searchRadicados');
+            searchRadicados.addEventListener('input', filtrarRadicados);
+            
+            // Módulo de Actas
+            const btnGenerarActa = document.getElementById('btnGenerarActa');
+            btnGenerarActa.addEventListener('click', generarActaPreview);
+            
+            const btnImprimirActa = document.getElementById('btnImprimirActa');
+            btnImprimirActa.addEventListener('click', imprimirActa);
+            
+            // Módulo de Nomenclatura
+            const btnBuscarNomenclatura = document.getElementById('btnBuscarNomenclatura');
+            btnBuscarNomenclatura.addEventListener('click', buscarNomenclatura);
+            
+            // Módulo de TRD
+            const searchTRD = document.getElementById('searchTRD');
+            searchTRD.addEventListener('input', filtrarTRD);
+            
+            // Configurar fecha mínima en campos de fecha
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('fechaLimite').min = today;
+            document.getElementById('actaFecha').value = today;
+            
+            // Generar número de radicado automático
+            updateRadicadoNumber();
+        });
+        
+        // Funciones del módulo de radicación
+        function updateRadicadoNumber() {
+            const year = new Date().getFullYear();
+            const numeroStr = radicadoCounter.toString().padStart(3, '0');
+            document.getElementById('radicadoNumber').value = `${year}-${numeroStr}`;
+        }
+        
+        function radicarDocumento() {
+            const tipo = document.getElementById('documentType').value;
+            const remitente = document.getElementById('remitente').value.trim();
+            const asunto = document.getElementById('asunto').value.trim();
+            const fechaLimite = document.getElementById('fechaLimite').value;
+            const prioridad = document.querySelector('input[name="prioridad"]:checked').value;
+            
+            // Validar campos obligatorios
+            if (!remitente || !asunto || !fechaLimite) {
+                alert('Por favor complete todos los campos obligatorios.');
+                return;
+            }
+            
+            // Crear nuevo radicado
+            const nuevoRadicado = {
+                id: radicadoCounter,
+                numero: document.getElementById('radicadoNumber').value,
+                tipo: tipo === 'entrada' ? 'Entrada' : tipo === 'salida' ? 'Salida' : 'Interno',
+                remitente,
+                asunto,
+                fechaLimite,
+                prioridad,
+                estado: 'pendiente'
+            };
+            
+            radicados.push(nuevoRadicado);
+            radicadoCounter++;
+            
+            // Actualizar la tabla
+            renderRadicados();
+            
+            // Limpiar formulario
+            document.getElementById('remitente').value = '';
+            document.getElementById('asunto').value = '';
+            document.getElementById('fechaLimite').value = '';
+            document.getElementById('prioridad-baja').checked = true;
+            
+            // Actualizar número de radicado
+            updateRadicadoNumber();
+            
+            alert(`Documento radicado exitosamente con número: ${nuevoRadicado.numero}`);
+        }
+        
+        function renderRadicados() {
+            const tbody = document.getElementById('radicadosList');
+            tbody.innerHTML = '';
+            
+            radicados.forEach(radicado => {
+                const row = document.createElement('tr');
+                
+                // Determinar el estado (semáforo) basado en la fecha límite
+                const estado = calcularEstado(radicado.fechaLimite);
+                
+                row.innerHTML = `
+                    <td>${radicado.numero}</td>
+                    <td>${radicado.tipo}</td>
+                    <td>${radicado.remitente}</td>
+                    <td>${radicado.asunto}</td>
+                    <td>${formatDate(radicado.fechaLimite)}</td>
+                    <td>
+                        <span class="priority-indicator ${estado.class}"></span>
+                        ${estado.texto}
+                    </td>
+                `;
+                
+                tbody.appendChild(row);
+            });
+        }
+        
+        function calcularEstado(fechaLimite) {
+            const hoy = new Date();
+            const fechaLim = new Date(fechaLimite);
+            
+            // Calcular diferencia en días
+            const diffTime = fechaLim - hoy;
+            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+            
+            if (diffDays < 0) {
+                return { class: 'priority-high', texto: 'Vencido' };
+            } else if (diffDays <= 2) {
+                return { class: 'priority-medium', texto: 'Vence en 48h' };
+            } else {
+                return { class: 'priority-low', texto: 'Al día' };
+            }
+        }
+        
+        function filtrarRadicados() {
+            const searchTerm = document.getElementById('searchRadicados').value.toLowerCase();
+            const rows = document.querySelectorAll('#radicadosList tr');
+            
+            rows.forEach(row => {
+                const text = row.textContent.toLowerCase();
+                row.style.display = text.includes(searchTerm) ? '' : 'none';
+            });
+        }
+        
+        // Funciones del módulo de actas
+        function generarActaPreview() {
+            const titulo = document.getElementById('actaTitulo').value || "ACTA DE REUNIÓN";
+            const fecha = document.getElementById('actaFecha').value || new Date().toISOString().split('T')[0];
+            const lugar = document.getElementById('actaLugar').value || "Sala de juntas";
+            const asistentes = document.getElementById('actaAsistentes').value || "Sin asistentes registrados";
+            const temas = document.getElementById('actaTemas').value || "No se registraron temas";
+            const compromisos = document.getElementById('actaCompromisos').value || "No se registraron compromisos";
+            
+            // Formatear fecha
+            const fechaFormateada = formatDate(fecha);
+            
+            // Actualizar vista previa
+            document.getElementById('previewTitulo').textContent = titulo.toUpperCase();
+            document.getElementById('previewFecha').textContent = `Fecha: ${fechaFormateada}`;
+            document.getElementById('previewLugar').textContent = `Lugar: ${lugar}`;
+            document.getElementById('previewAsistentes').textContent = asistentes;
+            
+            // Formatear temas con viñetas
+            const temasArray = temas.split('\n').filter(tema => tema.trim() !== '');
+            const temasHTML = temasArray.map(tema => `<p>• ${tema.trim()}</p>`).join('');
+            document.getElementById('previewTemas').innerHTML = temasHTML || '<p>No se registraron temas</p>';
+            
+            // Formatear compromisos con viñetas
+            const compromisosArray = compromisos.split('\n').filter(comp => comp.trim() !== '');
+            const compromisosHTML = compromisosArray.map(comp => `<p>• ${comp.trim()}</p>`).join('');
+            document.getElementById('previewCompromisos').innerHTML = compromisosHTML || '<p>No se registraron compromisos</p>';
+            
+            // Mostrar vista previa
+            document.getElementById('actaPreview').style.display = 'block';
+        }
+        
+        function imprimirActa() {
+            // Generar vista previa primero por si acaso
+            generarActaPreview();
+            
+            // Imprimir solo el contenido del acta
+            window.print();
+        }
+        
+        // Funciones del módulo de nomenclatura
+        function buscarNomenclatura() {
+            const tipoDocumento = document.getElementById('tipoDocumento').value;
+            const numero = document.getElementById('documentoNumero').value;
+            
+            if (!tipoDocumento) {
+                alert('Por favor seleccione un tipo de documento.');
+                return;
+            }
+            
+            // Obtener mes actual
+            const meses = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", 
+                          "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
+            const ahora = new Date();
+            const mesActual = meses[ahora.getMonth()];
+            const añoActual = ahora.getFullYear();
+            
+            // Generar nombre según el tipo de documento
+            let nombreSugerido = "";
+            let explicacion = "";
+            
+            switch(tipoDocumento) {
+                case 'factura':
+                    const numFactura = numero ? numero.padStart(3, '0') : "001";
+                    nombreSugerido = `${añoActual}_${mesActual}_Factura_${numFactura}.pdf`;
+                    explicacion = "Estructura: AÑO_MES_TIPO_NÚMERO. Las facturas se organizan por año y mes, seguidas del tipo de documento y un número consecutivo.";
+                    break;
+                    
+                case 'acta':
+                    const numActa = numero ? numero.padStart(3, '0') : "001";
+                    nombreSugerido = `${añoActual}_${mesActual}_Acta_${numActa}_Reunion.pdf`;
+                    explicacion = "Estructura: AÑO_MES_TIPO_NÚMERO_DESCRIPCIÓN. Las actas incluyen el tipo de reunión al final para facilitar su identificación.";
+                    break;
+                    
+                case 'informe':
+                    nombreSugerido = `${añoActual}_${mesActual}_Informe_Contenido.pdf`;
+                    explicacion = "Estructura: AÑO_MES_TIPO_CONTENIDO. Los informes deben incluir una breve descripción del contenido después del tipo.";
+                    break;
+                    
+                case 'contrato':
+                    const numContrato = numero ? numero.padStart(3, '0') : "001";
+                    nombreSugerido = `${añoActual}_${mesActual}_Contrato_Cliente_${numContrato}.pdf`;
+                    explicacion = "Estructura: AÑO_MES_TIPO_CLIENTE_NÚMERO. Los contratos deben incluir el nombre del cliente o proyecto.";
+                    break;
+                    
+                default:
+                    nombreSugerido = `${añoActual}_${mesActual}_${capitalizeFirstLetter(tipoDocumento)}.pdf`;
+                    explicacion = "Estructura básica: AÑO_MES_TIPO. Para documentos oficiales, considere agregar número consecutivo o descripción.";
+            }
+            
+            // Mostrar resultado
+            document.getElementById('nombreSugerido').textContent = nombreSugerido;
+            document.getElementById('explicacionNomenclatura').textContent = explicacion;
+            document.getElementById('nomenclaturaResult').style.display = 'block';
+        }
+        
+        // Funciones del módulo de TRD
+        function renderTRD() {
+            const tbody = document.getElementById('trdList');
+            tbody.innerHTML = '';
+            
+            trdData.forEach(item => {
+                const row = document.createElement('tr');
+                
+                row.innerHTML = `
+                    <td>${item.tipo}</td>
+                    <td>${item.codigo}</td>
+                    <td>${item.gestion}</td>
+                    <td>${item.central}</td>
+                    <td>${item.disposicion}</td>
+                `;
+                
+                tbody.appendChild(row);
+            });
+        }
+        
+        function filtrarTRD() {
+            const searchTerm = document.getElementById('searchTRD').value.toLowerCase();
+            const rows = document.querySelectorAll('#trdList tr');
+            
+            rows.forEach(row => {
+                const text = row.textContent.toLowerCase();
+                row.style.display = text.includes(searchTerm) ? '' : 'none';
+            });
+        }
+        
+        // Funciones auxiliares
+        function formatDate(dateString) {
+            if (!dateString) return "No definida";
+            
+            const date = new Date(dateString);
+            const day = date.getDate().toString().padStart(2, '0');
+            const month = (date.getMonth() + 1).toString().padStart(2, '0');
+            const year = date.getFullYear();
+            
+            return `${day}/${month}/${year}`;
+        }
+        
+        function capitalizeFirstLetter(string) {
+            return string.charAt(0).toUpperCase() + string.slice(1);
+        }
+    </script>
+</body>
+</html>
